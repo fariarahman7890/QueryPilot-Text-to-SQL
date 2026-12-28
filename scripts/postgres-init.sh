@@ -7,5 +7,4 @@ GRANT USAGE, CREATE ON SCHEMA public TO querypilot_app;
 CREATE ROLE querypilot_reader LOGIN PASSWORD :'reader_password';
 GRANT CONNECT ON DATABASE querypilot TO querypilot_reader;
 GRANT USAGE ON SCHEMA public TO querypilot_reader;
-ALTER DEFAULT PRIVILEGES FOR ROLE querypilot_app IN SCHEMA public GRANT SELECT ON TABLES TO querypilot_reader;
 SQL

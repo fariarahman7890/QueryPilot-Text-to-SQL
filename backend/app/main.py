@@ -15,7 +15,9 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 APP_URL=os.getenv("DATABASE_URL","postgresql+psycopg://querypilot_app:querypilot_app@localhost:5432/querypilot")
 READ_URL=os.getenv("ANALYTICS_DATABASE_URL","postgresql+psycopg://querypilot_reader:querypilot_reader@localhost:5432/querypilot")
-SECRET=os.getenv("JWT_SECRET_KEY","local-development-only-change-before-deployment")
+SECRET=os.environ["JWT_SECRET_KEY"]
+if len(SECRET)<32 or SECRET.startswith("replace-with"):
+    raise RuntimeError("Set a fresh JWT_SECRET_KEY of at least 32 characters")
 engine=create_engine(APP_URL,pool_pre_ping=True)
 reader=create_engine(READ_URL,pool_pre_ping=True)
 Session=sessionmaker(bind=engine,autoflush=False)
@@ -77,6 +79,10 @@ def get_db():
 
 def seed():
     Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        conn.execute(text("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM querypilot_reader"))
+        conn.execute(text("REVOKE ALL ON users, query_audit FROM querypilot_reader"))
+        conn.execute(text("GRANT SELECT ON customers, products, orders, order_items TO querypilot_reader"))
     rng=random.Random(20261228)
     with Session() as db:
         if db.query(Product).count()==0:
@@ -97,6 +103,8 @@ def seed():
                     db.add(Item(order_id=order.id,product_id=product.id,quantity=rng.randint(1,5),unit_price=product.price))
         email=os.getenv("BOOTSTRAP_ADMIN_EMAIL","").lower()
         password=os.getenv("BOOTSTRAP_ADMIN_PASSWORD","")
+        if len(password)<12 or password.startswith("replace-with"):
+            raise RuntimeError("Set a unique administrator password of at least 12 characters")
         if email and password and db.query(User).filter_by(email=email).first() is None:
             db.add(User(email=email,password_hash=hasher.hash(password),role="admin",active=True))
         db.commit()

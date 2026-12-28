@@ -22,7 +22,7 @@ FastAPI --> AuditLog
 - Docker Compose and GitHub Actions.
 
 ## Run
-Copy `.env.example` to `.env`, replace placeholder secrets, then run `docker compose up --build`. Open `http://localhost:8080`. API docs: `http://localhost:8000/docs`.
+Copy `.env.example` to `.env`, replace all placeholder secrets (use independent 64-character random hex strings), then run `docker compose up --build`. Open `http://localhost:8080`. API docs: `http://localhost:8000/docs`.
 
 Supported questions: total revenue, monthly revenue, revenue by region, top products, customer segments. Unsupported questions are rejected.
 

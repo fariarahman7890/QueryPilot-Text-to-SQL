@@ -17,6 +17,7 @@ services:
       retries: 20
   backend:
     build: ./backend
+    ports: ["127.0.0.1:8000:8000"]
     environment:
       DATABASE_URL: postgresql+psycopg://querypilot_app:${APP_DB_PASSWORD}@db:5432/querypilot
       ANALYTICS_DATABASE_URL: postgresql+psycopg://querypilot_reader:${QUERY_READER_PASSWORD}@db:5432/querypilot
@@ -31,7 +32,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     depends_on:
       - backend
 volumes:
