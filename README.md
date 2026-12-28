@@ -1,49 +1,32 @@
-# QueryPilot — natural-language analytics
+# QueryPilot Enterprise
 
-An independent, local-first Text-to-SQL portfolio application with a browser interface and a synthetic B2B dataset. Inspired by internship skills; this is **not company source code or company data**.
+Full-stack portfolio analytics: React + TypeScript + Tailwind, FastAPI, PostgreSQL, JWT and role-based access control.
 
-## Capabilities
+> Independent portfolio implementation using synthetic data. Not employer source code or customer data.
 
-- Seeded relational data: 120 fictional customers, 2,400 sales records, 12 months.
-- Five offline natural-language intents, optional DeepSeek planner, SQL preview, tabular output and charts.
-- Read-only SQLite connection, SQL authorizer, table/function allowlist, single statement execution, row and instruction limits.
-- FastAPI endpoints, typed request validation, automated tests and Docker.
+## Architecture
 
 ```mermaid
 flowchart LR
- A[Browser] --> B[FastAPI]
- B --> C[Template or optional LLM]
- C --> D[Read-only SQL sandbox]
- D --> E[(Synthetic SQLite)]
- E --> F[Table and chart]
+Browser --> React --> FastAPI --> RBAC --> Planner --> SQLCatalog --> PostgreSQL
+FastAPI --> AuditLog
 ```
 
-## Run locally
+## Features
+- Responsive React dashboard.
+- Argon2 password hashing and signed short-lived JWTs.
+- Admin, analyst and viewer roles; server-side permission checks.
+- Separate app and read-only analytics database connections.
+- Fixed, reviewed SQL templates; natural-language input is never interpolated into SQL.
+- Query audit events and deterministic synthetic seed data.
+- Docker Compose and GitHub Actions.
 
-```bash
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.api:app --reload
-```
+## Run
+Copy `.env.example` to `.env`, replace placeholder secrets, then run `docker compose up --build`. Open `http://localhost:8080`. API docs: `http://localhost:8000/docs`.
 
-Open http://localhost:8000. API docs: http://localhost:8000/docs.
+Supported questions: total revenue, monthly revenue, revenue by region, top products, customer segments. Unsupported questions are rejected.
 
-Try **revenue by region**, **monthly revenue**, **top products**, **customer segments**, or **total revenue**. Offline planning is deterministic; it is not a general language model. Optional DeepSeek mode needs a server-side `DEEPSEEK_API_KEY`; only the question and schema hint go to the provider, so do not submit confidential questions. Never commit keys. The external planner has not been live-tested.
+## Limitations
+This is a learning reference implementation, not a certified production service. The query catalog is intentionally limited. A real deployment requires managed secrets, TLS, rate limiting, token revocation, backups, monitoring, tenant isolation and independent security review.
 
-```bash
-python -m unittest discover -s tests -v
-docker build -t querypilot .
-docker run --rm -p 8000:8000 querypilot
-```
-
-## Scope and limitations
-
-SQLite provides a portable demonstration, not production PostgreSQL; the frontend is dependency-free HTML/JS rather than React. SQL guardrails reduce risks but are not a certified hostile multi-tenant sandbox. Real deployments need authentication, network controls, isolation, monitoring and independent security review. No claims are made about employer performance or LLM accuracy.
-
-See [provenance](docs/PROVENANCE.md).
-
-## Attribution
-
-Portfolio owner: Subrina Rahman Faria. Newly developed with AI assistance; see the provenance note for the distinction from original internship work.
+Portfolio owner: Subrina Rahman Faria. Developed with AI assistance; scope and limitations are explicit.
