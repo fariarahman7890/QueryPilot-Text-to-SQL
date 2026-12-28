@@ -30,3 +30,5 @@ Supported questions: total revenue, monthly revenue, revenue by region, top prod
 This is a learning reference implementation, not a certified production service. The query catalog is intentionally limited. A real deployment requires managed secrets, TLS, rate limiting, token revocation, backups, monitoring, tenant isolation and independent security review.
 
 Portfolio owner: Subrina Rahman Faria. Developed with AI assistance; scope and limitations are explicit.
+
+Full-stack CI deploys a disposable Compose stack, signs in through the frontend proxy and executes all five queries. To repeat the smoke test locally, run `python scripts/smoke.py` against a fresh running stack with an unquoted .env file. No persistent cloud service is provisioned.

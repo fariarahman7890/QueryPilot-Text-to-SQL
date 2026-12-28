@@ -28,3 +28,20 @@ jobs:
           node-version: "20"
       - run: npm install --no-audit --no-fund
       - run: npm run build
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy isolated Compose stack and check access
+        run: |
+          set -eu
+          for key in POSTGRES_PASSWORD APP_DB_PASSWORD QUERY_READER_PASSWORD JWT_SECRET_KEY BOOTSTRAP_ADMIN_PASSWORD; do
+            echo "$key=$(openssl rand -hex 32)" >> .env
+          done
+          echo "BOOTSTRAP_ADMIN_EMAIL=admin@example.com" >> .env
+          docker compose up -d --build
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:8080/api/v1/health/ready
+          python scripts/smoke.py
+      - if: always()
+        run: docker compose down -v

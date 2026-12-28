@@ -95,7 +95,7 @@ def seed():
             db.add_all(products); db.flush()
             customers=[Customer(name=f"Customer {i:03}",region=["North","South","East","West","Central"][i%5],segment=["SMB","Enterprise","Consumer"][i%3]) for i in range(80)]
             db.add_all(customers); db.flush()
-            now=datetime.now(timezone.utc)
+            now=datetime(2026,1,1,tzinfo=timezone.utc)
             for _ in range(800):
                 order=Order(customer_id=rng.choice(customers).id,order_date=now-timedelta(days=rng.randrange(365)),status=rng.choices(["completed","pending","cancelled"],[82,12,6])[0])
                 db.add(order); db.flush()
